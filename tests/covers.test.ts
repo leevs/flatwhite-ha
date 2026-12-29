@@ -178,7 +178,7 @@ describe('covers on the home card',()=>{
 
 test('translates the controls',()=>{
   setLocale('nl-BE');
-  expect(['Covers','All up','Closing','Close Screen','Stop Screen','Screen position','2 covers','1 door or gate'].map(t)).toEqual(['Zonwering','Alles op','Gaat dicht','Screen sluiten','Screen stoppen','Positie van Screen','2 zonweringen','1 poort of deur']);
+  expect(['Covers','All up','Closing','Close Screen','Stop Screen','Screen position','2 covers','1 door or gate'].map(t)).toEqual(['Zonwering','Alles omhoog','Gaat dicht','Screen sluiten','Screen stoppen','Positie van Screen','2 zonweringen','1 poort of deur']);
   setLocale('fr');
   expect(['Covers','All down','Closed','Close Screen','2 covers'].map(t)).toEqual(['Volets','Tout fermer','Fermé','Fermer Screen','2 volets']);
 });
