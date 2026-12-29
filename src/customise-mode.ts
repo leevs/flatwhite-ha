@@ -193,7 +193,7 @@ export function placementEdit(card: ApplianceKey, room: string, found: string): 
 }
 
 const CARD_NAMES: Record<CardKey, string> = {
-  weather: 'Weather', rooms: 'Rooms', media: 'Listening', coffee: 'Coffee', tv: 'TV', lights: 'Lights', climate: 'Climate', dishwasher: 'Dishwasher',
+  weather: 'Weather', rooms: 'Rooms', media: 'Listening', coffee: 'Coffee', tv: 'TV', lights: 'Lights', covers: 'Covers', doors: 'Doors and gates', climate: 'Climate', dishwasher: 'Dishwasher',
   tesla: 'Car', vacuum: 'Robot vacuum', printer: '3D printer', network: 'Network', energy: 'Energy', camera: 'Camera',
 };
 
@@ -251,7 +251,7 @@ function editCards(main: HTMLElement, view: CustomiseView) {
   const left = new Set(view.hiddenEntities);
   for (const item of bento.querySelectorAll<HTMLElement>('.light-tile[data-entity], .speaker[data-entity]')) {
     const entity = item.dataset.entity!, name = item.dataset.name || entity, out = left.has(entity);
-    const cover = el('div', item.classList.contains('light-tile') ? 'entity-edit on-tile' : 'entity-edit');
+    const cover = el('div', item.classList.contains('cover-tile') ? 'entity-edit on-tile on-cover' : item.classList.contains('light-tile') ? 'entity-edit on-tile' : 'entity-edit');
     const eye = button(`${out ? 'Show' : 'Hide'} ${name}`, out ? 'mdi:eye-off-outline' : 'mdi:eye-outline',
       () => view.edit([{ kind: 'hide', list: 'entities', id: entity, hidden: !out }], `.entity-eye[data-id="${CSS.escape(entity)}"]`), 'card-tool entity-eye');
     eye.dataset.id = entity;

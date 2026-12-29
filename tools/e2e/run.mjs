@@ -102,6 +102,74 @@ async function climateScenario(name, options) {
   }
 }
 
+async function coversScenario(name, options) {
+  const context = await browser.newContext(options);
+  try {
+    const page = await context.newPage();
+    await page.goto(server.url + '/?covers=1&nolens=1' + bundleQuery);
+    await page.waitForFunction(() => window.harness?.ready);
+    const home = page.locator('flatwhite-home-card');
+    const section = home.locator('.covers-section');
+    const tile = id => home.locator(`[data-entity="cover.${id}"]`);
+    await reveal(page, section);
+    await screenshot(section, name);
+    await count(section.locator('.cover-tile'), 3);
+    await count(home.locator('.doors-section .cover-tile'), 1);
+    assert.equal(await tile('bedroom_shutter').locator('input').isVisible(), false);
+    assert.equal(await tile('garage_door').getByRole('button', {name:'Stop Door'}).isVisible(), false);
+
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    const [heading, down] = await Promise.all(['.section-heading', '.covers-all-button:last-child'].map(s => section.locator(s).boundingBox()));
+    assert(down.x + down.width <= heading.x + heading.width + 1, 'All down runs off the section');
+
+    // Drag with the mouse held down: the motor must hear nothing until release.
+    const slider = tile('living_screen').locator('input');
+    await reveal(page, slider);
+    // The wheel scroll lands a moment after reveal() returns: wait until the slider holds still.
+    const centred = () => slider.evaluate(e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) < 2 || scrollY + innerHeight >= document.documentElement.scrollHeight - 1; });
+    await poll(centred, Boolean, 'Slider scrolls to the middle');
+    const box = await slider.boundingBox();
+    const y = box.y + box.height / 2;
+    const hit = await slider.evaluate((e, y) => { const r = e.getBoundingClientRect(), n = e.getRootNode().elementFromPoint(r.left + r.width * .9, y); return n === e ? '' : `${n?.className || n?.localName} at ${Math.round(y)} of ${innerHeight}`; }, y);
+    assert.equal(hit, '', 'Something covers the slider');
+    await page.mouse.move(box.x + box.width * .9, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .7, y, {steps:4});
+    await page.mouse.move(box.x + box.width * .5, y, {steps:4});
+    assert.deepEqual(await callLog(page), []);
+    await page.mouse.up();
+    const [sent] = await poll(() => callLog(page), calls => calls.length > 0, 'Expected the position on release');
+    assert.equal(sent.service, 'set_cover_position');
+    assert(Math.abs(sent.data.position - 50) <= 3, `Unexpected position ${sent.data.position}`);
+    await text(tile('living_screen').locator('.device-state'), 'Closing');
+    assert.equal(await slider.inputValue(), String(sent.data.position));
+    await text(tile('living_screen').locator('.cover-position'), `${sent.data.position}%`);
+    await text(tile('living_screen').locator('.device-state'), 'Open');
+    assert.equal((await callLog(page)).length, 1);
+
+    await clear(page);
+    await reveal(page, section.locator('.section-heading'));
+    await section.getByRole('button', {name:'All down'}).click();
+    assert.deepEqual(await callLog(page), [{domain:'cover', service:'close_cover', data:{entity_id:['cover.living_screen', 'cover.kitchen_blind']}}]);
+    await text(tile('kitchen_blind').locator('.device-state'), 'Closed');
+
+    await clear(page);
+    await page.evaluate(() => harness.rejectNext());
+    await reveal(page, tile('garage_door'));
+    await tile('garage_door').getByRole('button', {name:'Open Door'}).click();
+    await text(home.locator('.service-error'), 'That control did not respond');
+
+    await home.locator('.dock').getByRole('button', {name:'Bedroom'}).click();
+    await count(home.locator('.cover-tile'), 1);
+    assert(await tile('bedroom_shutter').isVisible());
+    report.scenarios.push({name, result:'passed', checks:[
+      'unsupported controls hidden', 'heading fits', 'position sent on release only', 'all down leaves out the garage door', 'service failure', 'room with only a cover',
+    ]});
+  } finally {
+    await context.close();
+  }
+}
+
 async function functional(name, options) {
   const context = await browser.newContext({ ...options, timezoneId: 'Europe/Dublin', locale: 'en-IE' });
   const page = await context.newPage();
@@ -506,6 +574,8 @@ try {
     await energyScenario('android',devices['Pixel 10 Pro']);
     await climateScenario('desktop-climate', {viewport:{width:1280,height:900}});
     await climateScenario('android-climate', devices['Pixel 10 Pro']);
+    await coversScenario('desktop-covers', {viewport:{width:1280,height:900}});
+    await coversScenario('android-covers', devices['Pixel 10 Pro']);
     await energyScenario('compact-dark',{viewport:{width:320,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   }
   if (!process.argv.includes('--functional-only')) for (const churn of [0, 20]) for (const nolens of [false, true]) await performance(churn, nolens);

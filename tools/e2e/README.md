@@ -46,6 +46,8 @@ Open the printed loopback URL. Query parameters:
 - `multiCamera=1` with `extra=1`: add a second Tapo device for tabs/grid testing.
 - `wallbox=1` with `extra=1&energy=1`: stale car reports plus a live wallbox; tests safe association, fallback and controls.
 - `today=1` with `energy=1`: return today’s partial statistics instead of delayed history.
+- `covers=1`: a screen, a blind, a shutter without a position and a garage door, with simulated motors.
+- `lang=nl`: the Home Assistant language.
 - `privacy=1`: privacy on initially.
 - `churn=20`: 20 unrelated state changes per second.
 - `bundle=/path/from/repo/root.js`: load an alternate browser bundle.

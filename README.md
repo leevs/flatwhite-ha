@@ -58,6 +58,8 @@ Flatwhite is the opposite trade:
 - **Weather**: now, the next hours, and the week as temperature-range bars on one shared scale.
 - **Rooms**: every room with what's happening there. Tap to open it, or switch all its lights at once.
 - **Lights**: a glass tile per light that glows when it's on, with a capsule brightness slider and an optional door sensor (for wardrobes and cupboards).
+- **Covers**: a tile per blind, screen or shutter with open, stop, close and a position slider, and all up / all down in the heading.
+- **Doors and gates**: the same tile for garage doors, gates and motorised doors, in a section of their own.
 - **Listening**: speaker picker with product photos, artwork, transport and volume.
 - **TV**: power, volume, favourite apps and sources, with a daily illustration on its screen.
 - **Coffee**: La Marzocco Linea Micra / Mini / Mini R: power, temperature, steam and boilers.
@@ -182,6 +184,7 @@ With no options at all, Flatwhite reads your Home Assistant setup:
 | Rooms | Your **areas** (in floor order when you use floors). Only areas with something to show get a page. |
 | Lights | Every light that has an area, named without the room ("Living room Sofa lamp" becomes "Sofa lamp"). Hidden lights and light groups are skipped unless `include_hidden_lights` / `include_light_groups` is set (see Configuration); hide individual ones again in Customise. |
 | Listening and TV | Media players that have an area. One that reports itself as a TV gets the TV card. |
+| Covers | Blinds, screens, shutters and doors (`cover.*`) that have an area. A car's charge port and trunk are skipped, and so is a cover group whose members are shown. The `garage`, `gate` and `door` device classes get their own section, Doors and gates, and "All up" and "All down" never move them, so give those covers the right class in Home Assistant. |
 | Climate | Air conditioners and heat pumps (`climate.*`) that have an area. Devices with a target range get separate heating and cooling setpoints. Each room's temperature comes from a temperature sensor in that area, else from the air conditioner there. |
 | Weather | Your forecast (`weather.forecast_home`, or the first weather entity). |
 | Coffee | The La Marzocco integration's main switch. |
@@ -210,7 +213,7 @@ If you're a Home Assistant admin, the pencil in the left rail opens **Customise*
 - **Rooms:** drag the room pills to reorder them, hide a room with its eye, or tap a room to rename it or change its icon.
 - **Overview cards:** drag a card to move it (or use its Move earlier / Move later buttons), or hide it from the overview with its eye. A hidden card still shows on its room page.
 - **Appliances:** pick which room page shows the coffee machine, TV, dishwasher, car, vacuum, printer, network or energy card, or choose **Overview only**.
-- **Lights and speakers:** leave one out with the eye on its tile or in the speaker picker.
+- **Lights, covers and speakers:** leave one out with the eye on its tile or in the speaker picker.
 
 Hidden things stay on the page while you customise, faded, so you can bring them back. Press **Done** to save or **Cancel** to drop your changes.
 
@@ -237,6 +240,8 @@ rooms:                          # ids are your area ids, so lights it finds land
 lights:
   - { entity: light.sofa_lamp, name: Sofa lamp, room: living_room, icon: mdi:floor-lamp-outline }
   - { entity: light.wardrobe, name: Wardrobe, room: hallway, door: binary_sensor.wardrobe_door }   # optional door sensor on the tile
+covers:                         # blinds, screens, shutters, garage doors and gates
+  - { entity: cover.living_room_screen, name: Screen, room: living_room }
 climate:                        # air conditioners: power, Heat / Cool / Auto and the target
   - { entity: climate.bedroom_ac, name: AC, room: bedroom }
 temperatures:                   # a thermometer per room, shown in Rooms and on the room page

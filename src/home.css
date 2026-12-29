@@ -240,6 +240,29 @@ h2 { font-size: 20px; letter-spacing: -.022em; font-weight: 650; margin: 0; }
 .climate-tile.on.mode-cool::after { background: radial-gradient(160px circle at 41px 41px, rgba(110, 185, 255, .85), transparent 70%), radial-gradient(360px circle at var(--px, 20%) var(--py, -30%), var(--spec) 0%, transparent 60%); }
 .climate-tile.on.mode-heat { --active: #ff7a1a; --active-fg: #fff; --glow: rgba(255, 122, 26, .45); }
 
+/* ---------- Covers: the light tile, with a position and open / stop / close ---------- */
+.bento > .covers-section { order: 7; grid-column: 1 / -1; }
+.bento > .doors-section { order: 7; grid-column: 1 / -1; }
+.bento.room-page > .covers-section, .bento.room-page > .doors-section { order: 9; grid-column: 1 / -1; }
+.covers-section .section-heading { align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.covers-all { display: flex; gap: 8px; }
+.covers-all-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--fg); background: var(--well); box-shadow: inset 0 1px 0 var(--rim-soft), inset 0 0 0 1px var(--rim-low); }
+.covers-all-button ha-icon { --mdc-icon-size: 18px; }
+.cover-icon { width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: var(--well); box-shadow: inset 0 0 0 1px var(--rim-low); }
+.cover-icon ha-icon { --mdc-icon-size: 24px; }
+.cover-tile.open { background: var(--glass-strong); }
+.cover-tile.open .cover-icon { color: var(--fg); background: var(--raised); }
+.cover-tile.moving .cover-icon { color: var(--active-fg); background: var(--active); }
+.cover-tile .device-state { text-align: right; }
+.cover-position { color: var(--fg); }
+.cover-controls { display: flex; gap: 4px; padding: 4px; margin-top: auto; border-radius: 999px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rim-low); }
+.cover-tile > :has(+ .brightness) { margin-bottom: 14px; }
+.light-tile.cover-tile .brightness { padding: 0 0 10px; }
+.cover-tile .brightness input { --fill: color-mix(in srgb, var(--fg) 35%, transparent); }
+.cover-control { flex: 1; min-width: 0; height: 44px; border: 0; border-radius: 999px; display: grid; place-items: center; color: var(--fg); background: transparent; }
+.cover-control ha-icon { --mdc-icon-size: 20px; }
+@media (hover: hover) { .cover-control:hover:not(:disabled), .covers-all-button:hover:not(:disabled) { background: var(--well-hover); } }
+
 /* ---------- Glances, empty, errors ---------- */
 .glances { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .glance { display: flex; align-items: center; gap: 12px; text-align: left; color: var(--fg); padding: 16px 18px; border-radius: 26px; min-width: 0; }
@@ -374,13 +397,15 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 /* On a light tile the top corner holds the state ("62%", "Unavailable"), so the eye sits at the end of the
  * brightness row instead, and the (inert) slider stops short of it: nothing on the tile is covered. */
 .entity-edit.on-tile .entity-eye { top: auto; bottom: 13px; right: 10px; }
-.home[data-customising] .light-tile .brightness { margin-right: 34px; }
+.entity-edit.on-cover.on-tile .entity-eye { bottom: 24px; }
+.home[data-customising] .light-tile:not(.cover-tile) .brightness, .home[data-customising] .cover-controls { margin-right: 34px; }
 @media (pointer: coarse) {
   /* Touch targets: at least 44px for the card tools and eyes, the room eyes and Show in room. */
   .card-tool, .room-eye { width: 44px; height: 44px; }
   .card-room select { min-height: 44px; }
   .entity-edit.on-tile .entity-eye { bottom: 9px; right: 8px; }
-  .home[data-customising] .light-tile .brightness { margin-right: 40px; }
+  .entity-edit.on-cover.on-tile .entity-eye { bottom: 20px; }
+  .home[data-customising] .light-tile:not(.cover-tile) .brightness, .home[data-customising] .cover-controls { margin-right: 40px; }
 }
 .entity-eye.left-out { color: var(--muted); }
 
@@ -397,6 +422,8 @@ main > :has(+ .dock) { margin-bottom: 30px; }
   h1 { font-size: 30px; }
   .clock { display: none; }
   .page-header { flex-wrap: wrap; align-items: flex-start; }
+  .covers-all-button { padding: 0 12px; }
+  .covers-all-button ha-icon { display: none; }
 }
 @media (max-width: 760px) {
   .home { grid-template-columns: minmax(0, 1fr); padding: 16px 14px; gap: 12px; }
@@ -526,7 +553,7 @@ main > :has(+ .dock) { margin-bottom: 30px; }
 /* Lights fill whole rows (8 lights → 4 + 4, never 6 + an orphan 2). Narrow screens keep their own columns. */
 @container (min-width: 900px) { .lights-grid { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); } }
 /* An off light's empty track reads as a disabled bar; keep it, but quieter. */
-.light-tile:not(.on) .brightness { opacity: .5; }
+.light-tile:not(.on, .cover-tile) .brightness { opacity: .5; }
 /* Every card title the same size as the appliance cards. */
 .media-card h2 { font-size: 22px; letter-spacing: -.02em; }
 /* Listening: the track sits in the middle of the space instead of leaving a hole above the controls. */

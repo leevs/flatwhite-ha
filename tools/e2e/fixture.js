@@ -27,6 +27,13 @@ if (params.has('climate')) {
     supported_features: 2, target_temp_low: 19, target_temp_high: 24,
   }, {area_id: 'kitchen'});
 }
+if (params.has('covers')) {
+  areas.bedroom = { area_id: 'bedroom', name: 'Bedroom' };
+  add('cover.living_screen', 'open', { friendly_name: 'Living room Screen', device_class: 'shade', supported_features: 15, current_position: 100 }, { area_id: 'living' });
+  add('cover.kitchen_blind', 'open', { friendly_name: 'Kitchen Blind', device_class: 'blind', supported_features: 15, current_position: 40 }, { area_id: 'kitchen' });
+  add('cover.bedroom_shutter', 'closed', { friendly_name: 'Bedroom Shutter', device_class: 'shutter', supported_features: 11 }, { area_id: 'bedroom' });
+  add('cover.garage_door', 'closed', { friendly_name: 'Garage Door', device_class: 'garage', supported_features: 3 }, { area_id: 'garage' });
+}
 
 if (params.get('extra') === '1') {
   const carRows = [
@@ -93,7 +100,7 @@ const config = params.get('extra') === '1' ? { lights_grouping: 'room' } : {};
 if (params.has('energy')) config.energy = {flow:{solar:'sensor.solar_power',battery:'sensor.battery_power',charger:'sensor.wallbox_power'}};
 if (params.has('device')) config.car = { device: params.get('device') };
 const hass = {
-  states, entities, devices, areas, floors: {}, user: { name: 'Sam' }, locale: { language: 'en-IE' }, themes: { darkMode: params.has('dark') }, connection: { connected: true },
+  states, entities, devices, areas, floors: {}, user: { name: 'Sam' }, locale: { language: params.get('lang') || 'en-IE' }, themes: { darkMode: params.has('dark') }, connection: { connected: true },
   async callWS(request) {
     if(request.type==='energy/get_prefs') return params.has('energy') ? energyPrefs : {};
     if(request.type==='recorder/statistics_during_period') {
@@ -120,13 +127,30 @@ const hass = {
           const {entity_id, ...targets} = data;
           states[id] = {...states[id], attributes: {...states[id].attributes, ...targets}};
           publish();
-        } else if (domain === 'climate' && service === 'set_hvac_mode') patch(id, data.hvac_mode);
+        } else if (domain === 'cover') moveCover(id, service, data.position);
+        else if (domain === 'climate' && service === 'set_hvac_mode') patch(id, data.hvac_mode);
         else if (domain === 'select') patch(id, data.option);
         else if (service === 'turn_on' || service === 'turn_off') patch(id, service === 'turn_on' ? 'on' : 'off');
       }
     }, 350);
   },
 };
+const motors = {};
+function moveCover(id, service, position) {
+  clearInterval(motors[id]);
+  const set = (state, current_position) => { states[id] = { ...states[id], state, attributes: { ...states[id].attributes, ...(current_position === undefined ? {} : { current_position }) } }; publish(); };
+  let at = states[id].attributes.current_position;
+  if (service === 'stop_cover') return set(at === 0 ? 'closed' : 'open', at);
+  const to = service === 'open_cover' ? 100 : service === 'close_cover' ? 0 : position;
+  const opening = at === undefined ? to === 100 : to > at;
+  const steps = at === undefined;
+  let left = 6;
+  set(opening ? 'opening' : 'closing', at);
+  motors[id] = setInterval(() => {
+    if (steps ? --left === 0 : at === to) { clearInterval(motors[id]); return set(to === 0 ? 'closed' : 'open', at); }
+    if (!steps) { at += Math.sign(to - at) * Math.min(10, Math.abs(to - at)); set(opening ? 'opening' : 'closing', at); }
+  }, 150);
+}
 function publish() { card.hass = { ...hass, states: { ...states } }; }
 function patch(id, state) { states[id] = { ...states[id], state }; publish(); }
 card.setConfig(config);

@@ -1,4 +1,5 @@
 export const extraFrench: Record<string, string> = {
+  'Covers': 'Volets', 'All up': 'Tout ouvrir', 'All down': 'Tout fermer', 'Open': 'Ouvert', 'Closed': 'Fermé', 'Opening': 'Ouverture', 'Closing': 'Fermeture', 'Doors and gates': 'Portes et portails',
   'Powered off': 'Hors tension', 'Returning': 'Retour à la base', 'Stopped': 'Arrêté',
   'Now': 'Maintenant', 'Current album artwork': 'Pochette de l’album en cours',
   'lights on': 'lumières allumées', 'Tap again to turn all off': 'Touchez à nouveau pour tout éteindre',
@@ -126,6 +127,11 @@ const patterns: [RegExp, (...parts: string[]) => string][] = [
   [/^Turn (on|off) (the light|all lights) in (.+)$/, (_, state, count, room) => `${state === 'on' ? 'Allumer' : 'Éteindre'} ${count === 'the light' ? 'la lumière' : 'toutes les lumières'} dans ${room}`],
   [/^Switch (.+) lights$/, (_, name) => `Basculer l’éclairage de ${name}`],
   [/^Open (.+)$/, (_, name) => `Ouvrir ${name}`],
+  [/^Close (.+)$/, (_, name) => `Fermer ${name}`],
+  [/^Stop (.+)$/, (_, name) => `Arrêter ${name}`],
+  [/^(.+) position$/, (_, name) => `Position de ${name}`],
+  [/^(\d+) (door or gate|doors and gates)$/, (_, n) => `${n} ${n === '1' ? 'porte ou portail' : 'portes et portails'}`],
+  [/^(\d+) covers?$/, (_, n) => `${n} ${n === '1' ? 'volet' : 'volets'}`],
   [/^Pause (.+)$/, (_, name) => `Mettre ${name} en pause`],
   [/^Backdrop: (.+)$/, (_, name) => `Arrière-plan : ${extraFrench[name] || name}`],
   [/^(.+) door open$/, (_, name) => `Porte ouverte · ${name}`],
