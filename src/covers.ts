@@ -23,7 +23,13 @@ const WINDOW: [string, string] = ['mdi:window-open', 'mdi:window-closed'];
 const reachable = (e?: Entity): e is Entity => !!e && e.state !== 'unavailable';
 const supports = (e: Entity | undefined, feature: number) => (Number(e?.attributes.supported_features) & feature) !== 0;
 const isMoving = (e?: Entity) => e?.state === 'opening' || e?.state === 'closing';
-export const isEntrance = (e?: Entity) => ENTRANCES.includes(e?.attributes.device_class);
+/** A cover group has no device class of its own, so one with a garage door, gate or door anywhere in it counts as one too. */
+export function isEntrance(id: string, states: Hass['states'] = {}, seen = new Set<string>()): boolean {
+  if (seen.has(id)) return false;
+  seen.add(id);
+  const {device_class: kind, entity_id: members} = states[id]?.attributes ?? {};
+  return ENTRANCES.includes(kind) || Array.isArray(members) && members.some(member => isEntrance(member, states, seen));
+}
 
 /** 0 (closed) to 100 (open), or undefined for a cover that doesn't report it. */
 export function coverPosition(e?: Entity): number | undefined {
@@ -141,7 +147,7 @@ export class CoversSection {
   private together(service: 'open_cover' | 'close_cover') {
     return this.tiles.filter(({config}) => {
       const e = this.hass?.states[config.entity];
-      return !isEntrance(e) && supports(e, service === 'open_cover' ? OPEN : CLOSE);
+      return !isEntrance(config.entity, this.hass?.states) && supports(e, service === 'open_cover' ? OPEN : CLOSE);
     });
   }
 

@@ -105,6 +105,13 @@ describe('all up and all down',()=>{
     all()[0].click();
     expect(calls).toEqual([['open_cover',['cover.a','cover.c'],undefined]]);
   });
+  test('leave out a group with a garage door in it, also inside another group',()=>{
+    const {all,calls,report,section}=setup([cover('a','closed'),cover('b','closed'),cover('doors','closed',{entity_id:['cover.garage']}),cover('mixed','closed',{entity_id:['cover.x','cover.doors']}),cover('blinds','closed',{entity_id:['cover.x']})]);
+    report(cover('garage','closed',{device_class:'garage'}));report(cover('x','closed',{device_class:'blind'}));
+    all()[0].click();
+    expect(calls).toEqual([['open_cover',['cover.a','cover.b','cover.blinds'],undefined]]);
+    expect(section.element.querySelectorAll('.cover-tile').length).toBe(5);
+  });
   test('hide when fewer than two covers would follow',()=>{
     const {all}=setup([cover('a','closed'),cover('garage','closed',{device_class:'garage'})]);
     expect(all().every(b=>b.hidden)).toBe(true);
