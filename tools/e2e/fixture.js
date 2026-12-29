@@ -35,6 +35,24 @@ if (params.has('covers')) {
   add('cover.garage_door', 'closed', { friendly_name: 'Garage Door', device_class: 'garage', supported_features: 3 }, { area_id: 'garage' });
 }
 
+// Local wall-clock times, so the fixture reads the same in every time zone.
+const calendarEvents = {};
+if (params.has('calendar')) {
+  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  add('calendar.family', 'off', { friendly_name: 'Family' });
+  add('calendar.work', 'off', { friendly_name: 'Work' });
+  calendarEvents['calendar.family'] = [
+    { summary: 'Swimming lesson', start: `${day(0)}T17:30:00`, end: `${day(0)}T18:15:00`, location: 'Sports centre' },
+    { summary: 'Library books due', start: day(1), end: day(2) },
+    { summary: 'Weekend at the coast', start: day(3), end: day(6) },
+  ];
+  calendarEvents['calendar.work'] = [
+    { summary: 'Team breakfast', start: `${day(0)}T08:30:00`, end: `${day(0)}T09:30:00` },
+    { summary: 'Planning', start: `${day(1)}T10:00:00`, end: `${day(1)}T11:00:00`, location: 'Room 2' },
+    { summary: 'Demo with the design team and the whole support group', start: `${day(2)}T14:00:00`, end: `${day(2)}T15:00:00` },
+  ];
+}
+
 if (params.get('extra') === '1') {
   const carRows = [
     ['sensor', 'batterie', 'battery', '64', { unit_of_measurement: '%' }],
@@ -95,6 +113,7 @@ const statisticRequests = [];
 let rejectStats = false;
 const calls = [];
 let rejectNext = false;
+let failCalendars = [];
 const card = document.createElement('flatwhite-home-card');
 const config = params.get('extra') === '1' ? { lights_grouping: 'room' } : {};
 if (params.has('energy')) config.energy = {flow:{solar:'sensor.solar_power',battery:'sensor.battery_power',charger:'sensor.wallbox_power'}};
@@ -112,8 +131,13 @@ const hass = {
     }
     return {};
   },
-  async callService(domain, service, data) {
+  async callService(domain, service, data, target, notifyOnError, returnResponse) {
     calls.push({ domain, service, data });
+    if (service === 'get_events') {
+      if (!returnResponse) throw new Error('get_events needs returnResponse');
+      if (failCalendars.includes(data.entity_id)) throw new Error('Simulated calendar failure');
+      return { response: { [data.entity_id]: { events: calendarEvents[data.entity_id] } } };
+    }
     if (rejectNext) { rejectNext = false; throw new Error('Simulated service failure'); }
     // This fake HA acknowledges later, so the real UI must show and clear its pending state.
     setTimeout(() => {
@@ -156,7 +180,7 @@ function patch(id, state) { states[id] = { ...states[id], state }; publish(); }
 card.setConfig(config);
 document.body.append(card);
 publish();
-window.harness = { card, calls, states, config, statisticRequests, reassignArea(id, area_id) { entities[id]={...entities[id],area_id};hass.entities={...entities};publish(); }, failStatistics(value) { rejectStats = value; }, patch, configure(next) { card.setConfig(next); publish(); }, rejectNext() { rejectNext = true; }, clearCalls() { calls.length = 0; } };
+window.harness = { card, calls, calendarEvents, failCalendars(ids) { failCalendars = ids; }, states, config, statisticRequests, reassignArea(id, area_id) { entities[id]={...entities[id],area_id};hass.entities={...entities};publish(); }, failStatistics(value) { rejectStats = value; }, patch, configure(next) { card.setConfig(next); publish(); }, rejectNext() { rejectNext = true; }, clearCalls() { calls.length = 0; } };
 const churn = Number(params.get('churn')) || 0;
 if (churn) setInterval(() => { const i = Math.floor(Math.random() * 40); patch(`sensor.unrelated_${i}`, String(Number(states[`sensor.unrelated_${i}`].state) + 1)); }, 1000 / churn);
 let frames = [];

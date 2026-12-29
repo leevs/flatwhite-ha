@@ -60,6 +60,7 @@ Flatwhite is the opposite trade:
 - **Lights**: a glass tile per light that glows when it's on, with a capsule brightness slider and an optional door sensor (for wardrobes and cupboards).
 - **Covers**: a tile per blind, screen or shutter with open, stop, close and a position slider, and all up / all down in the heading.
 - **Doors and gates**: the same tile for garage doors, gates and motorised doors, in a section of their own.
+- **Calendar**: the events of the next days, grouped by day, from every calendar. Tap one to open its calendar.
 - **Listening**: speaker picker with product photos, artwork, transport and volume.
 - **TV**: power, volume, favourite apps and sources, with a daily illustration on its screen.
 - **Coffee**: La Marzocco Linea Micra / Mini / Mini R: power, temperature, steam and boilers.
@@ -185,6 +186,7 @@ With no options at all, Flatwhite reads your Home Assistant setup:
 | Lights | Every light that has an area, named without the room ("Living room Sofa lamp" becomes "Sofa lamp"). Hidden lights and light groups are skipped unless `include_hidden_lights` / `include_light_groups` is set (see Configuration); hide individual ones again in Customise. |
 | Listening and TV | Media players that have an area. One that reports itself as a TV gets the TV card. |
 | Covers | Blinds, screens, shutters and doors (`cover.*`) that have an area. A car's charge port and trunk are skipped, and so is a cover group whose members are shown. The `garage`, `gate` and `door` device classes get their own section, Doors and gates, and "All up" and "All down" never move them, so give those covers the right class in Home Assistant. |
+| Calendar | Every `calendar.*` that isn't hidden, for the next 7 days. Events load every 15 minutes, and when a calendar changes. Shown on the overview only. |
 | Climate | Air conditioners and heat pumps (`climate.*`) that have an area. Devices with a target range get separate heating and cooling setpoints. Each room's temperature comes from a temperature sensor in that area, else from the air conditioner there. |
 | Weather | Your forecast (`weather.forecast_home`, or the first weather entity). |
 | Coffee | The La Marzocco integration's main switch. |
@@ -242,6 +244,11 @@ lights:
   - { entity: light.wardrobe, name: Wardrobe, room: hallway, door: binary_sensor.wardrobe_door }   # optional door sensor on the tile
 covers:                         # blinds, screens, shutters, garage doors and gates
   - { entity: cover.living_room_screen, name: Screen, room: living_room }
+calendars:                      # which calendars to show, in this order
+  - calendar.family
+  - { entity: calendar.work, name: Work }
+calendar_days: 7                # how many days ahead, today included
+# calendar_layout: card         # one column the width of a card, for example beside the weather (see customise.overview.order)
 climate:                        # air conditioners: power, Heat / Cool / Auto and the target
   - { entity: climate.bedroom_ac, name: AC, room: bedroom }
 temperatures:                   # a thermometer per room, shown in Rooms and on the room page

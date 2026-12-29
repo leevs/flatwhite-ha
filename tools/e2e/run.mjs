@@ -170,6 +170,50 @@ async function coversScenario(name, options) {
   }
 }
 
+async function calendarScenario(name, options) {
+  const context = await browser.newContext({ ...options, timezoneId: 'Europe/Brussels', locale: 'en-IE' });
+  try {
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date('2026-03-10T08:00:00Z') });
+    await page.goto(server.url + '/?calendar=1&nolens=1' + bundleQuery);
+    await page.waitForFunction(() => window.harness?.ready);
+    const home = page.locator('flatwhite-home-card');
+    const section = home.locator('.calendar-section');
+    await count(section.locator('.calendar-event'), 6);
+    await reveal(page, section);
+    await screenshot(section, name);
+    assert.deepEqual(await section.locator('.calendar-day').evaluateAll(days => days.map(d => d.querySelectorAll('.calendar-event').length)), [2, 2, 1, 1]);
+    await text(section.locator('.calendar-day').nth(3), '15 March');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+    await page.evaluate(() => document.addEventListener('hass-more-info', e => { window.opened = e.detail.entityId; }));
+    await section.locator('.calendar-event', {hasText:'Swimming lesson'}).click();
+    assert.equal(await page.evaluate(() => window.opened), 'calendar.family');
+
+    // The breakfast ends at 09:30; no new request is needed to drop it.
+    await clear(page);
+    await page.clock.runFor(5 * 60000);
+    await count(section.locator('.calendar-event', {hasText:'Team breakfast'}), 1);
+    assert.deepEqual(await callLog(page), []);
+    await page.evaluate(() => { harness.calendarEvents['calendar.family'].pop(); harness.failCalendars(['calendar.work']); });
+    await page.clock.runFor(26 * 60000);
+    await count(section.locator('.calendar-event', {hasText:'Team breakfast'}), 0);
+    await count(section.locator('.calendar-event', {hasText:'Weekend at the coast'}), 0);
+    await count(section.locator('.calendar-event', {hasText:'Planning'}), 1);
+    await text(section, 'Some calendars could not be loaded');
+
+    await page.evaluate(() => harness.card.remove());
+    await clear(page);
+    await page.clock.runFor(60 * 60000);
+    assert.deepEqual(await callLog(page), []);
+    report.scenarios.push({name, result:'passed', checks:[
+      'grouped by day', 'more-info of the event\'s calendar', 'finished event drops off', '15 minute refresh', 'partial failure keeps events', 'no requests once removed',
+    ]});
+  } finally {
+    await context.close();
+  }
+}
+
 async function functional(name, options) {
   const context = await browser.newContext({ ...options, timezoneId: 'Europe/Dublin', locale: 'en-IE' });
   const page = await context.newPage();
@@ -576,6 +620,8 @@ try {
     await climateScenario('android-climate', devices['Pixel 10 Pro']);
     await coversScenario('desktop-covers', {viewport:{width:1280,height:900}});
     await coversScenario('android-covers', devices['Pixel 10 Pro']);
+    await calendarScenario('desktop-calendar', {viewport:{width:1280,height:900}});
+    await calendarScenario('android-calendar', devices['Pixel 10 Pro']);
     await energyScenario('compact-dark',{viewport:{width:320,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   }
   if (!process.argv.includes('--functional-only')) for (const churn of [0, 20]) for (const nolens of [false, true]) await performance(churn, nolens);

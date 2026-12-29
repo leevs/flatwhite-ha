@@ -263,6 +263,36 @@ h2 { font-size: 20px; letter-spacing: -.022em; font-weight: 650; margin: 0; }
 .cover-control ha-icon { --mdc-icon-size: 20px; }
 @media (hover: hover) { .cover-control:hover:not(:disabled), .covers-all-button:hover:not(:disabled) { background: var(--well-hover); } }
 
+/* ---------- Calendar ---------- */
+.bento > .calendar-section { order: 5; grid-column: 1 / -1; }
+.calendar-card { min-height: 0; padding: 20px; }
+.calendar-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 20px; }
+.calendar-day { min-width: 0; }
+.calendar-day h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 650; letter-spacing: -.01em; }
+.calendar-date { font-size: 13px; font-weight: 500; color: var(--muted); }
+.calendar-day.today h3 { font-size: 18px; }
+.calendar-event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px 8px 0; border: 0; border-radius: 14px; text-align: left; color: var(--fg); background: transparent; }
+.calendar-day.today .calendar-event { padding-left: 10px; background: var(--well); box-shadow: inset 0 0 0 1px var(--rim-low); }
+.calendar-day.today .calendar-event + .calendar-event { margin-top: 6px; }
+.calendar-day.today .calendar-event.now { background: var(--raised); }
+@media (hover: hover) { .calendar-event:hover { background: var(--well-hover); } }
+.calendar-time { white-space: nowrap; display: grid; align-content: start; font-size: 14px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.calendar-end, .calendar-detail { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.calendar-what { display: grid; align-content: start; min-width: 0; padding-left: 10px; border-left: 3px solid var(--tint); }
+.calendar-title { font-size: 15px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.calendar-detail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-note { margin: 0; font-size: 14px; color: var(--muted); }
+.calendar-days + .calendar-note { margin-top: 14px; }
+/* As a card it takes the height of its neighbour and scrolls inside, like Rooms. */
+.bento > .calendar-section.compact { grid-column: span 4; display: flex; height: 0; min-height: max(100%, 320px); }
+.compact > .calendar-card { flex: 1; min-width: 0; padding: 22px 16px 14px 22px; border-radius: 34px; }
+.compact .section-heading { margin: 0 0 14px; }
+.calendar-list { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; margin-right: -6px; padding-right: 6px; }
+.calendar-list::-webkit-scrollbar { display: none; }
+.compact .calendar-days { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@container (max-width: 1060px) { .bento > .calendar-section.compact { grid-column: span 6; } }
+@container (max-width: 680px) { .bento > .calendar-section.compact { grid-column: 1 / -1; height: auto; min-height: 0; } }
+
 /* ---------- Glances, empty, errors ---------- */
 .glances { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
 .glance { display: flex; align-items: center; gap: 12px; text-align: left; color: var(--fg); padding: 16px 18px; border-radius: 26px; min-width: 0; }

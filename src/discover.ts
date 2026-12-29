@@ -4,6 +4,7 @@ import {energyFromPreferences,type EnergySettings} from './energy-sources';
 import {STELLANTIS,type CarKey,type TeslaConfig} from './tesla';
 import type {Climate} from './climate';
 import type {Cover} from './covers';
+import type {Calendar} from './calendar';
 
 /**
  * Zero-config: whatever the card's YAML leaves out is filled in from Home Assistant itself.
@@ -26,6 +27,7 @@ export interface Discovered {
   placement?:Partial<Record<Card,string>>;
   climate?:Climate[];
   covers?:Cover[];
+  calendars?:Calendar[];
   /** A thermometer per room (area id → `sensor.*`), for the room's temperature. */
   temperatures?:Record<string,string>;
 }
@@ -120,6 +122,9 @@ function run(hass:Hass,exclude:Set<string>,car?:CarSelection,options:DiscoverOpt
   for(const id of thermometers){const room=areaOf(id);if(room&&!temperatures[room])temperatures[room]=id;}
   if(Object.keys(temperatures).length)out.temperatures=temperatures;
   out.tv=media.find(m=>hass.states[m.entity]?.attributes.device_class==='tv')?.entity;
+
+  const calendars=ids.filter(id=>id.startsWith('calendar.')&&visible(id)).map(entity=>({entity}));
+  if(calendars.length)out.calendars=calendars;
 
   // Appliances, each found by the entities its integration creates.
   const coffee=ids.filter(id=>id.startsWith('switch.')&&platform(id)==='lamarzocco'&&visible(id)).sort((a,b)=>a.length-b.length)[0]||ids.find(id=>id.startsWith('switch.')&&/lmlm|coffee_machine|linea|micra/.test(id));
