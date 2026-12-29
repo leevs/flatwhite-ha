@@ -61,6 +61,7 @@ Flatwhite is the opposite trade:
 - **Covers**: a tile per blind, screen or shutter with open, stop, close and a position slider, and all up / all down in the heading.
 - **Doors and gates**: the same tile for garage doors, gates and motorised doors, in a section of their own.
 - **Calendar**: the events of the next days, grouped by day, from every calendar. Tap one to open its calendar.
+- **Waste**: the next pickup of each type of waste, soonest first. Today and tomorrow stand out.
 - **Listening**: speaker picker with product photos, artwork, transport and volume.
 - **TV**: power, volume, favourite apps and sources, with a daily illustration on its screen.
 - **Coffee**: La Marzocco Linea Micra / Mini / Mini R: power, temperature, steam and boilers.
@@ -187,6 +188,7 @@ With no options at all, Flatwhite reads your Home Assistant setup:
 | Listening and TV | Media players that have an area. One that reports itself as a TV gets the TV card. |
 | Covers | Blinds, screens, shutters and doors (`cover.*`) that have an area. A car's charge port and trunk are skipped, and so is a cover group whose members are shown. The `garage`, `gate` and `door` device classes get their own section, Doors and gates, and "All up" and "All down" never move them, so give those covers the right class in Home Assistant. |
 | Calendar | Every `calendar.*` that isn't hidden, for the next 7 days. Events load every 15 minutes, and when a calendar changes. Shown on the overview only. |
+| Waste | The waste types of Recycle! (`recycle_app`, Belgium), without the ones that have no date yet. Its calendars are left out of Calendar. For another integration, list its date sensors under `waste:`. Shown on the overview only. |
 | Climate | Air conditioners and heat pumps (`climate.*`) that have an area. Devices with a target range get separate heating and cooling setpoints. Each room's temperature comes from a temperature sensor in that area, else from the air conditioner there. |
 | Weather | Your forecast (`weather.forecast_home`, or the first weather entity). |
 | Coffee | The La Marzocco integration's main switch. |
@@ -249,6 +251,10 @@ calendars:                      # which calendars to show, in this order
   - { entity: calendar.work, name: Work }
 calendar_days: 7                # how many days ahead, today included
 # calendar_layout: card         # one column the width of a card, for example beside the weather (see customise.overview.order)
+waste:                          # sensors whose state is the date of the next pickup, from any integration
+  - sensor.paper_collection
+  - { entity: sensor.glass_collection, name: Glass, icon: mdi:bottle-wine }
+# waste_layout: card            # the width of a card, for example beside the TV
 climate:                        # air conditioners: power, Heat / Cool / Auto and the target
   - { entity: climate.bedroom_ac, name: AC, room: bedroom }
 temperatures:                   # a thermometer per room, shown in Rooms and on the room page

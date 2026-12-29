@@ -48,6 +48,7 @@ Open the printed loopback URL. Query parameters:
 - `today=1` with `energy=1`: return today’s partial statistics instead of delayed history.
 - `covers=1`: a screen, a blind, a shutter without a position and a garage door, with simulated motors.
 - `calendar=1`: a family and a work calendar with invented events.
+- `waste=1`: five waste types of an invented address, one of them without a date.
 - `lang=nl`: the Home Assistant language.
 - `privacy=1`: privacy on initially.
 - `churn=20`: 20 unrelated state changes per second.

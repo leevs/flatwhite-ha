@@ -165,6 +165,6 @@ describe('calendar on the home card',()=>{
     card.setConfig({calendar_layout:'card'});document.body.append(card);card.hass=hass;await settle();
     const section=card.shadowRoot!.querySelector('.calendar-section.compact > .calendar-card')!;
     expect(section.querySelector('h2')!.textContent).toBe('Calendar');
-    expect(section.querySelectorAll('.calendar-list .calendar-event').length).toBe(1);
+    expect(section.querySelectorAll('.compact-list .calendar-event').length).toBe(1);
   });
 });

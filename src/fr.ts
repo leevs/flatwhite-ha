@@ -1,4 +1,5 @@
 export const extraFrench: Record<string, string> = {
+  'Waste': 'Déchets', 'No pickup dates known': 'Aucune date de collecte connue',
   'Calendar': 'Agenda', 'Loading events…': 'Chargement des événements…', 'Tomorrow': 'Demain', 'All day': 'Journée', 'Untitled event': 'Sans titre', 'Nothing left today': 'Plus rien aujourd’hui',
   'Could not load the calendar.': 'Impossible de charger l’agenda.', 'Some calendars could not be loaded.': 'Certains agendas n’ont pas pu être chargés.',
   'Covers': 'Volets', 'All up': 'Tout ouvrir', 'All down': 'Tout fermer', 'Open': 'Ouvert', 'Closed': 'Fermé', 'Opening': 'Ouverture', 'Closing': 'Fermeture', 'Doors and gates': 'Portes et portails',
@@ -129,6 +130,7 @@ const patterns: [RegExp, (...parts: string[]) => string][] = [
   [/^Turn (on|off) (the light|all lights) in (.+)$/, (_, state, count, room) => `${state === 'on' ? 'Allumer' : 'Éteindre'} ${count === 'the light' ? 'la lumière' : 'toutes les lumières'} dans ${room}`],
   [/^Switch (.+) lights$/, (_, name) => `Basculer l’éclairage de ${name}`],
   [/^Open (.+)$/, (_, name) => `Ouvrir ${name}`],
+  [/^In (\d+) days$/, (_, n) => `Dans ${n} jours`],
   [/^until (.+)$/, (_, date) => `jusqu’au ${date}`],
   [/^Nothing planned in the next (\d+) days$/, (_, n) => `Rien de prévu dans les ${n} prochains jours`],
   [/^Close (.+)$/, (_, name) => `Fermer ${name}`],

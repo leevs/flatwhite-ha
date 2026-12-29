@@ -214,6 +214,39 @@ async function calendarScenario(name, options) {
   }
 }
 
+async function wasteScenario(name, options) {
+  const context = await browser.newContext({ ...options, timezoneId: 'Europe/Brussels', locale: 'en-IE' });
+  try {
+    const page = await context.newPage();
+    await page.clock.install({ time: new Date('2026-03-10T22:50:00Z') });
+    await page.goto(server.url + '/?waste=1&calendar=1&nolens=1' + bundleQuery);
+    await page.waitForFunction(() => window.harness?.ready);
+    const home = page.locator('flatwhite-home-card');
+    const section = home.locator('.waste-section');
+    await count(section.locator('.waste-row'), 4);
+    await reveal(page, section);
+    await count(section.locator('.waste-picture img'), 1);
+    await screenshot(section, name);
+    assert.deepEqual(await section.locator('.waste-name').allTextContents(), ['Organic', 'Residual waste', 'Paper', 'Garden waste and Christmas trees']);
+    assert.deepEqual(await section.locator('.waste-when').allTextContents(), ['Today', 'Tomorrow', 'In 9 days', 'In 23 days']);
+    assert.equal(await home.evaluate(e => e.shadowRoot.textContent.includes('Example Street')), false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+    await page.evaluate(() => document.addEventListener('hass-more-info', e => { window.opened = e.detail.entityId; }));
+    await section.locator('.waste-row', {hasText:'Paper'}).click();
+    assert.equal(await page.evaluate(() => window.opened), 'sensor.paper');
+
+    await page.clock.runFor(11 * 60000);
+    await count(section.locator('.waste-row'), 3);
+    assert.equal(await section.locator('.waste-row.soon .waste-when').textContent(), 'Today');
+    report.scenarios.push({name, result:'passed', checks:[
+      'soonest first', 'unknown date hidden', 'broken picture falls back to the icon', 'no address on the page', 'more-info', 'midnight',
+    ]});
+  } finally {
+    await context.close();
+  }
+}
+
 async function functional(name, options) {
   const context = await browser.newContext({ ...options, timezoneId: 'Europe/Dublin', locale: 'en-IE' });
   const page = await context.newPage();
@@ -622,6 +655,8 @@ try {
     await coversScenario('android-covers', devices['Pixel 10 Pro']);
     await calendarScenario('desktop-calendar', {viewport:{width:1280,height:900}});
     await calendarScenario('android-calendar', devices['Pixel 10 Pro']);
+    await wasteScenario('desktop-waste', {viewport:{width:1280,height:900}});
+    await wasteScenario('android-waste', devices['Pixel 10 Pro']);
     await energyScenario('compact-dark',{viewport:{width:320,height:780},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   }
   if (!process.argv.includes('--functional-only')) for (const churn of [0, 20]) for (const nolens of [false, true]) await performance(churn, nolens);

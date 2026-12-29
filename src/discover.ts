@@ -5,6 +5,7 @@ import {STELLANTIS,type CarKey,type TeslaConfig} from './tesla';
 import type {Climate} from './climate';
 import type {Cover} from './covers';
 import type {Calendar} from './calendar';
+import {WASTE_PLATFORMS,type Waste} from './waste';
 
 /**
  * Zero-config: whatever the card's YAML leaves out is filled in from Home Assistant itself.
@@ -28,6 +29,7 @@ export interface Discovered {
   climate?:Climate[];
   covers?:Cover[];
   calendars?:Calendar[];
+  waste?:Waste[];
   /** A thermometer per room (area id → `sensor.*`), for the room's temperature. */
   temperatures?:Record<string,string>;
 }
@@ -123,7 +125,11 @@ function run(hass:Hass,exclude:Set<string>,car?:CarSelection,options:DiscoverOpt
   if(Object.keys(temperatures).length)out.temperatures=temperatures;
   out.tv=media.find(m=>hass.states[m.entity]?.attributes.device_class==='tv')?.entity;
 
-  const calendars=ids.filter(id=>id.startsWith('calendar.')&&visible(id)).map(entity=>({entity}));
+  // The date sensors of a waste integration. Its calendars repeat them, so those stay out of Calendar.
+  const onWaste=(id:string)=>WASTE_PLATFORMS.includes(platform(id)||'');
+  const waste=ids.filter(id=>id.startsWith('sensor.')&&onWaste(id)&&visible(id)&&hass.states[id]?.attributes.device_class==='date').map(entity=>({entity}));
+  if(waste.length)out.waste=waste;
+  const calendars=ids.filter(id=>id.startsWith('calendar.')&&visible(id)&&!onWaste(id)).map(entity=>({entity}));
   if(calendars.length)out.calendars=calendars;
 
   // Appliances, each found by the entities its integration creates.

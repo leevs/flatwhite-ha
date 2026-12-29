@@ -1,4 +1,6 @@
 export const extraDutch: Record<string, string> = {
+  'Waste': 'Afval',
+  'No pickup dates known': 'Geen ophaaldata bekend',
   'Calendar': 'Agenda',
   'Loading events…': 'Afspraken laden…',
   'Tomorrow': 'Morgen',
@@ -518,6 +520,7 @@ const patterns: [RegExp, (...parts: string[]) => string][] = [
   [/^Turn (on|off) (the light|all lights) in (.+)$/, (_, state, count, room) => `${count === 'the light' ? 'De lamp' : 'Alle lampen'} ${state === 'on' ? 'aanzetten' : 'uitzetten'} in ${room}`],
   [/^Switch (.+) lights$/, (_, name) => `Verlichting van ${name} schakelen`],
   [/^Open (.+)$/, (_, name) => `${name} openen`],
+  [/^In (\d+) days$/, (_, n) => `Over ${n} dagen`],
   [/^until (.+)$/, (_, date) => `t/m ${date}`],
   [/^Nothing planned in the next (\d+) days$/, (_, n) => `Niets gepland in de komende ${n} dagen`],
   [/^Close (.+)$/, (_, name) => `${name} sluiten`],

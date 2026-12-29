@@ -36,9 +36,9 @@ if (params.has('covers')) {
 }
 
 // Local wall-clock times, so the fixture reads the same in every time zone.
+const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const calendarEvents = {};
 if (params.has('calendar')) {
-  const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   add('calendar.family', 'off', { friendly_name: 'Family' });
   add('calendar.work', 'off', { friendly_name: 'Work' });
   calendarEvents['calendar.family'] = [
@@ -51,6 +51,19 @@ if (params.has('calendar')) {
     { summary: 'Planning', start: `${day(1)}T10:00:00`, end: `${day(1)}T11:00:00`, location: 'Room 2' },
     { summary: 'Demo with the design team and the whole support group', start: `${day(2)}T14:00:00`, end: `${day(2)}T15:00:00` },
   ];
+}
+
+if (params.has('waste')) {
+  const picture = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#4a8a3a"/><path d="M22 10c10 6 10 18 0 24-10-6-10-18 0-24" fill="#fff"/></svg>');
+  devices.waste = { id: 'waste', name: '1 Example Street' };
+  const waste = (id, name, state, attributes = {}) => add('sensor.' + id, state, { friendly_name: '1 Example Street ' + name, icon: 'mdi:trash-can', ...attributes }, { platform: 'recycle_app', device_id: 'waste' });
+  waste('paper', 'Paper', day(9), { device_class: 'date' });
+  waste('organic', 'Organic', day(0), { device_class: 'date', entity_picture: picture });
+  waste('residual', 'Residual waste', day(1), { device_class: 'date' });
+  waste('textile', 'Textile', 'unknown', { device_class: 'date' });
+  waste('garden', 'Garden waste and Christmas trees', day(23), { device_class: 'date', entity_picture: 'data:image/png;base64,AAAA' });
+  waste('collection_today', 'Collection today', 'Organic');
+  add('calendar.waste', 'off', { friendly_name: '1 Example Street' }, { platform: 'recycle_app', device_id: 'waste' });
 }
 
 if (params.get('extra') === '1') {
