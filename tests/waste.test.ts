@@ -115,4 +115,10 @@ describe('waste on the home card',()=>{
     expect(show({waste:['sensor.paper',{entity:'sensor.glass',name:'Glass'}]})).toBe(2);
     expect(show({customise:{overview:{hidden:['waste']}}})).toBe(0);
   });
+  test('as a card, the heading sits inside it',()=>{
+    const hass=home({Paper:'2026-03-15'});
+    const section=new WasteSection(all(hass),true);
+    section.data=hass;
+    expect([...section.element.querySelectorAll('.waste-card h2, .waste-card .waste-name')].map(n=>n.textContent)).toEqual(['Waste','Paper']);
+  });
 });

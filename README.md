@@ -254,6 +254,7 @@ calendar_days: 7                # how many days ahead, today included
 waste:                          # sensors whose state is the date of the next pickup, from any integration
   - sensor.paper_collection
   - { entity: sensor.glass_collection, name: Glass, icon: mdi:bottle-wine }
+# waste_layout: card            # the width of a card, for example beside the TV
 climate:                        # air conditioners: power, Heat / Cool / Auto and the target
   - { entity: climate.bedroom_ac, name: AC, room: bedroom }
 temperatures:                   # a thermometer per room, shown in Rooms and on the room page

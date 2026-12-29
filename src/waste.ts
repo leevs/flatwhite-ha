@@ -51,12 +51,18 @@ function own(className: string, text: string) {
 
 export class WasteSection {
   readonly element = el('section', 'waste-section');
-  private card = el('article', 'light-tile waste-card');
+  private card: HTMLElement = el('article', 'light-tile waste-card');
 
-  constructor(private waste: Waste[]) {
+  constructor(private waste: Waste[], compact = false) {
     const heading = el('div', 'section-heading');
     heading.append(el('h2', '', 'Waste'));
-    this.element.append(heading, this.card);
+    this.element.classList.toggle('compact', compact);
+    const panel = compact ? el('article', 'light-tile waste-card') : this.element;
+    if (compact) {
+      this.card.className = 'compact-list';
+      this.element.append(panel);
+    }
+    panel.append(heading, this.card);
   }
 
   set data(hass: Hass) {

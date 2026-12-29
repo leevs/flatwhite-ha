@@ -113,7 +113,7 @@ export class CalendarSection {
     this.element.classList.toggle('compact', compact);
     const panel = compact ? el('article', 'light-tile calendar-card') : this.element;
     if (compact) {
-      this.card.className = 'calendar-list';
+      this.card.className = 'compact-list';
       this.element.append(panel);
     }
     panel.append(heading, this.card);

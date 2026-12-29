@@ -126,9 +126,12 @@ async function coversScenario(name, options) {
     const slider = tile('living_screen').locator('input');
     await reveal(page, slider);
     // The wheel scroll lands a moment after reveal() returns: wait until the slider holds still.
-    let last;
-    const box = await poll(async () => { const before = last; last = await slider.boundingBox(); return before?.y === last.y && last; }, Boolean, 'Slider holds still');
+    const centred = () => slider.evaluate(e => { const r = e.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) < 2 || scrollY + innerHeight >= document.documentElement.scrollHeight - 1; });
+    await poll(centred, Boolean, 'Slider scrolls to the middle');
+    const box = await slider.boundingBox();
     const y = box.y + box.height / 2;
+    const hit = await slider.evaluate((e, y) => { const r = e.getBoundingClientRect(), n = e.getRootNode().elementFromPoint(r.left + r.width * .9, y); return n === e ? '' : `${n?.className || n?.localName} at ${Math.round(y)} of ${innerHeight}`; }, y);
+    assert.equal(hit, '', 'Something covers the slider');
     await page.mouse.move(box.x + box.width * .9, y);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * .7, y, {steps:4});
