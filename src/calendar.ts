@@ -105,12 +105,18 @@ function own(tag: 'span' | 'h3', className: string, text: string) {
 
 export class CalendarSection {
   readonly element = el('section', 'calendar-section');
-  private card = el('article', 'light-tile calendar-card');
+  private card: HTMLElement = el('article', 'light-tile calendar-card');
 
-  constructor(private calendars: Calendar[], private days: number, private feed: CalendarFeed) {
+  constructor(private calendars: Calendar[], private days: number, private feed: CalendarFeed, compact = false) {
     const heading = el('div', 'section-heading');
     heading.append(el('h2', '', 'Calendar'));
-    this.element.append(heading, this.card);
+    this.element.classList.toggle('compact', compact);
+    const panel = compact ? el('article', 'light-tile calendar-card') : this.element;
+    if (compact) {
+      this.card.className = 'calendar-list';
+      this.element.append(panel);
+    }
+    panel.append(heading, this.card);
   }
 
   set data(hass: Hass) {

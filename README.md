@@ -250,6 +250,7 @@ calendars:                      # which calendars to show, in this order
   - calendar.family
   - { entity: calendar.work, name: Work }
 calendar_days: 7                # how many days ahead, today included
+# calendar_layout: card         # one column the width of a card, for example beside the weather (see customise.overview.order)
 waste:                          # sensors whose state is the date of the next pickup, from any integration
   - sensor.paper_collection
   - { entity: sensor.glass_collection, name: Glass, icon: mdi:bottle-wine }

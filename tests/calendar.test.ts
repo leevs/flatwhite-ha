@@ -159,4 +159,12 @@ describe('calendar on the home card',()=>{
     expect(await show({calendars:['calendar.hidden']})).toBe(0);
     expect(await show({customise:{overview:{hidden:['calendar']}}})).toBe(0);
   });
+  test('as a card, the heading sits inside it and the events still show',async()=>{
+    const {hass}=server({'calendar.family':FAMILY});
+    const card=document.createElement('flatwhite-test-calendar-home') as InstanceType<typeof FlatwhiteHomeCard>;
+    card.setConfig({calendar_layout:'card'});document.body.append(card);card.hass=hass;await settle();
+    const section=card.shadowRoot!.querySelector('.calendar-section.compact > .calendar-card')!;
+    expect(section.querySelector('h2')!.textContent).toBe('Calendar');
+    expect(section.querySelectorAll('.calendar-list .calendar-event').length).toBe(1);
+  });
 });
